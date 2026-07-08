@@ -73,6 +73,7 @@ let
 
     cmakeFlags = [
       "-DBUILD_TESTING=OFF"
+      "-DUDEV_RULES_INSTALL_DIR=${placeholder "out"}/lib/udev/rules.d"
     ];
   };
 
