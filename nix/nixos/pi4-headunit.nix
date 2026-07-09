@@ -53,7 +53,7 @@
 
   services.udev.extraRules = ''
     SUBSYSTEM=="usb", ATTR{idVendor}=="*", ATTR{idProduct}=="*", MODE="0660", GROUP="plugdev"
-    SUBSYSTEM=="backlight", RUN+="${pkgs.coreutils}/bin/chmod 0660 /sys/class/backlight/%k/brightness", GROUP="video"
+    SUBSYSTEM=="backlight", RUN+="${pkgs.coreutils}/bin/chgrp video /sys/class/backlight/%k/brightness", RUN+="${pkgs.coreutils}/bin/chmod 0660 /sys/class/backlight/%k/brightness"
   '';
 
   services.cage = {
