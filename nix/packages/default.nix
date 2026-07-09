@@ -279,7 +279,7 @@ let
     ++ qtInputs
     ++ gstPlugins;
 
-    cmakeFlags = boostCmakeFlags ++ [
+    cmakeFlags = [
       "-DGST_BUILD=ON"
       "-DRPI_BUILD=OFF"
     ];
