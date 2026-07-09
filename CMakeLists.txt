@@ -79,7 +79,6 @@ if(GST_BUILD)
         endif()
     endif(RPI_BUILD)
 endif(GST_BUILD)
-message(INFO "${GST_LIBRARIES}")
 
 file(GLOB_RECURSE source_files ${sources_directory}/*.cpp ${include_directory}/*.hpp ${resources_directory}/*.qrc)
 
