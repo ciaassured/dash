@@ -27,7 +27,7 @@ QSize Tuner::sizeHint() const
     return QSize(this->width(), this->width() / 3);
 }
 
-void Tuner::paintEvent(QPaintEvent *event)
+void Tuner::paintEvent(QPaintEvent *)
 {
     QPainter painter(this);
     const QFontMetrics fontMetrics(this->font());
@@ -66,7 +66,7 @@ void Tuner::paintEvent(QPaintEvent *event)
                 auto pen = painter.pen();
                 pen.setColor(this->color);
                 painter.setPen(pen);
-                painter.drawText(QPointF(x - (fontMetrics.width(num) / 2.0), this->height()), num);
+                painter.drawText(QPointF(x - (fontMetrics.horizontalAdvance(num) / 2.0), this->height()), num);
                 alpha_offset = 12;
             }
         }
@@ -79,7 +79,7 @@ void Tuner::paintEvent(QPaintEvent *event)
     painter.drawLine(QLineF(needle_x, needle_y, needle_x, bottom));
 }
 
-void Tuner::resizeEvent(QResizeEvent *event)
+void Tuner::resizeEvent(QResizeEvent *)
 {
     // idk why this works but oh 🐳
     this->updateGeometry();

@@ -114,7 +114,7 @@ void elm327::initialize()
     DASH_LOG(info)<<"[ELM327] Initializing elm";
 
     std::vector<std::string> cmds = {"ATD", "ATZ", "ATE0", "ATL0", "ATS0", "AT H0", "ATSP0", "0100"};
-    for (auto const cmd : cmds) {
+    for (auto const &cmd : cmds) {
         this->raw_query(cmd);
         usleep(500000);
     }

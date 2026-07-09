@@ -68,7 +68,7 @@ void ButtonFullscreenToggler::showEvent(QShowEvent *event)
     this->move(this->last_pos);
 }
 
-void ButtonFullscreenToggler::closeEvent(QCloseEvent *event)
+void ButtonFullscreenToggler::closeEvent(QCloseEvent *)
 {
     this->last_pos = this->pos();
     this->arbiter.window()->activateWindow();
@@ -84,7 +84,7 @@ void ButtonFullscreenToggler::mousePressEvent(QMouseEvent *event)
     this->touch_start = QTime::currentTime();
 }
 
-void ButtonFullscreenToggler::mouseReleaseEvent(QMouseEvent *event)
+void ButtonFullscreenToggler::mouseReleaseEvent(QMouseEvent *)
 {
     this->arbiter.window()->activateWindow();
     this->setWindowOpacity(this->arbiter.system().brightness.value / 510.0);

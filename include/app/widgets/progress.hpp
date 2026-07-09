@@ -37,7 +37,7 @@ class ProgressIndicator : public QFrame {
     void stop_animation();
 
    protected:
-    virtual inline void timerEvent(QTimerEvent* event) { update(); }
+    virtual inline void timerEvent(QTimerEvent*) { update(); }
     virtual void paintEvent(QPaintEvent* event);
 
    private:

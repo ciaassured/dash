@@ -27,7 +27,7 @@ class StepMeter : public QFrame {
    protected:
     void paintEvent(QPaintEvent *event) override;
 
-    void resizeEvent(QResizeEvent *event)
+    void resizeEvent(QResizeEvent *)
     {
         // idk why this works but oh 🐳
         this->updateGeometry();
