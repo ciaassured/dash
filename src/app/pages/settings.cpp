@@ -239,14 +239,14 @@ QWidget *MainSettingsTab::controls_widget()
     connect(reboot_button, &QPushButton::clicked, [this]{
         this->arbiter.settings().sync();
         sync();
-        system(Session::System::REBOOT_CMD);
+        Session::System::reboot();
     });
     layout->addWidget(reboot_button);
     auto shut_down_button = new QPushButton("shut down");
     connect(shut_down_button, &QPushButton::clicked, [this]{
         this->arbiter.settings().sync();
         sync();
-        system(Session::System::SHUTDOWN_CMD);
+        Session::System::shutdown();
     });
     layout->addWidget(shut_down_button);
 

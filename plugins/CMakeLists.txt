@@ -16,7 +16,11 @@ FOREACH(plugin_type ${plugin_types})
     FOREACH(plugin ${plugins})
         file(GLOB_RECURSE plugin_src_files ${plugins_directory}/${plugin_type}/${plugin}/*.cpp)
         add_library(${plugin} SHARED ${plugin_src_files})
+        dash_configure_target(${plugin})
         set_target_properties(${plugin} PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${CMAKE_LIBRARY_OUTPUT_DIRECTORY}/plugins/${plugin_type})
+        target_include_directories(${plugin} PRIVATE
+            ${include_directory}
+        )
         target_include_directories(${plugin} SYSTEM PRIVATE
             ${Qt5Xml_INCLUDE_DIRS}
             ${Qt5WebSockets_INCLUDE_DIRS}
@@ -38,9 +42,7 @@ FOREACH(plugin_type ${plugin_types})
             ${ILCLIENT_INCLUDE_DIRS}
             ${GST_INCLUDE_DIRS}
             ${QTGSTREAMER_INCLUDE_DIR}
-            ${TAGLIB_INCLUDE_DIRS}
             ${X11_INCLUDE_DIR}
-            ${include_directory}
         )
         target_link_libraries(${plugin}
             aasdk_proto
@@ -71,7 +73,6 @@ FOREACH(plugin_type ${plugin_types})
             ${Qt5QuickWidgets_LIBRARIES}
             ${QTGSTREAMER_QUICK_LIBRARIES}
             ${QTGSTREAMER_QUICK_LIBRARY}
-            ${TAGLIB_LIBRARIES}
             ${X11_LIBRARIES}
         )
         install(TARGETS ${plugin} LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}/plugins/${plugin_type})

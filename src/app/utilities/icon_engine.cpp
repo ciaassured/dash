@@ -38,7 +38,7 @@ void IconEngine::init_painter(QPainter *painter, QIcon::Mode mode, QIcon::State 
     }
 }
 
-void IconEngine::addFile(const QString &file, const QSize &size, QIcon::Mode mode, QIcon::State state)
+void IconEngine::addFile(const QString &file, const QSize &, QIcon::Mode mode, QIcon::State)
 {
     if (mode == QIcon::Normal)
         this->alt_icon = file;
@@ -85,7 +85,7 @@ void StylizedIconEngine::init_painter(QPainter *painter, QIcon::Mode mode, QIcon
         IconEngine::init_painter(painter, mode, state);
 }
 
-void StylizedIconEngine::addFile(const QString &file, const QSize &size, QIcon::Mode mode, QIcon::State state)
+void StylizedIconEngine::addFile(const QString &file, const QSize &, QIcon::Mode mode, QIcon::State state)
 {
     if (mode == QIcon::Active) {
         this->icon = file;

@@ -23,7 +23,7 @@
 
 #include "app/services/bluetooth.hpp"
 
-Bluetooth::Bluetooth(Arbiter &arbiter)
+Bluetooth::Bluetooth(Arbiter &)
     : QObject(qApp)
 {
     DASH_LOG(info) << "[Bluetooth] Init";

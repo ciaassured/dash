@@ -194,7 +194,7 @@ void SnackBar::resizeEvent(QResizeEvent* event)
     Dialog::resizeEvent(event);
 }
 
-void SnackBar::mousePressEvent(QMouseEvent *event)
+void SnackBar::mousePressEvent(QMouseEvent *)
 {
     this->close();
 }

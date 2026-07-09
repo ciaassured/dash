@@ -380,7 +380,7 @@ QWidget *DataTab::speedo_tach_widget()
 
     Gauge *rpm = new Gauge({"x1000rpm", "x1000rpm"}, tach_value_font,
                            tach_unit_font, Gauge::BOTTOM, 100, {cmds.RPM}, 1,
-                           [](double x, bool _) { return x / 1000.0; }, widget);
+                           [](double x, bool) { return x / 1000.0; }, widget);
     layout->addWidget(rpm);
     this->gauges.push_back(rpm);
 
@@ -483,7 +483,7 @@ QWidget *DataTab::engine_load_widget()
 
     Gauge *engine_load =
         new Gauge({"%", "%"}, value_font, unit_font, Gauge::RIGHT,
-                  500, {cmds.LOAD}, 1, [](double x, bool _) { return x; }, widget);
+                  500, {cmds.LOAD}, 1, [](double x, bool) { return x; }, widget);
     layout->addWidget(engine_load);
     this->gauges.push_back(engine_load);
 

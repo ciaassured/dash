@@ -95,11 +95,11 @@ Action::GPIO::~GPIO()
 
 Action::Action(QString name, std::function<void(ActionState)> action, QWidget *parent)
     : QObject(parent)
+    , func_(action)
     , shortcut(parent)
     , gpio()
     , name_(name)
     , key_()
-    , func_(action)
 {
     connect(&this->gpio.watcher, &QFileSystemWatcher::fileChanged, [this, action](QString){
         if (this->gpio.value.isOpen()) {
@@ -127,7 +127,7 @@ Action::Action(QString name, std::function<void(ActionState)> action, QWidget *p
 }
 
 
-bool ActionEventFilter::eventFilter(QObject* obj, QEvent* event)
+bool ActionEventFilter::eventFilter(QObject*, QEvent* event)
 {
     if (this->disabled || (this->eventFilterMap.count() == 0))
         return false;

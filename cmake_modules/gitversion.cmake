@@ -1,6 +1,3 @@
-# cmake/gitversion.cmake
-cmake_minimum_required(VERSION 3.0.0)
-
 message(STATUS "Resolving GIT Version")
 
 set(_build_version "unknown")

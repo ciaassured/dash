@@ -6,17 +6,24 @@
   pkg-config,
   git,
   boost186,
+  elfutils,
   libusb1,
   protobuf_21,
   openssl,
   rtaudio,
-  taglib,
   qt5,
   gst_all_1,
   glib,
   libGL,
+  libselinux,
+  libsepol,
+  libsysprof-capture,
+  libunwind,
   libx11,
+  orc,
+  util-linux,
   xrandr,
+  zstd,
   kdePackages,
   sources,
   dashSrc,
@@ -32,6 +39,19 @@ let
     gst-plugins-good
     gst-plugins-bad
     gst-libav
+  ];
+
+  glibGstPkgConfigPrivateInputs = [
+    # GLib/GIO private pkg-config requirements.
+    libselinux
+    libsepol
+    libsysprof-capture
+    util-linux
+    # gstreamer-1.0 Requires.private entries checked by pkg-config.
+    elfutils
+    libunwind
+    orc
+    zstd
   ];
 
   qtInputs = with qt5; [
@@ -274,15 +294,14 @@ let
       protobufCompat
       qt-gstreamer
       rtaudio
-      taglib
       libx11
       xrandr
     ]
+    ++ glibGstPkgConfigPrivateInputs
     ++ qtInputs
     ++ gstPlugins;
 
-    cmakeFlags = boostCmakeFlags ++ [
-      "-DCMAKE_POLICY_VERSION_MINIMUM=3.5"
+    cmakeFlags = [
       "-DGST_BUILD=ON"
       "-DRPI_BUILD=OFF"
     ];

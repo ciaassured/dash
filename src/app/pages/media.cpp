@@ -1,7 +1,4 @@
-#include <fileref.h>
 #include <math.h>
-#include <tag.h>
-#include <tpropertymap.h>
 #include <BluezQt/PendingCall>
 #include <QDirIterator>
 #include <QListWidget>
@@ -468,11 +465,6 @@ void LocalPlayerTab::populate_tracks(QString path, QListWidget *tracks_widget)
     QStringList tracks = QDir(path).entryList(QStringList() << "*.mp3", QDir::Files | QDir::Readable);
     for (QString track : tracks) {
         if (this->player->playlist()->addMedia(QMediaContent(QUrl::fromLocalFile(path + '/' + track)))) {
-            TagLib::FileRef f(std::string(path.toStdString() + "/" + track.toStdString()).c_str());
-            if (!f.isNull() && f.tag()) {
-                TagLib::Tag *tag = f.tag();
-                tag->title();
-            }
             int lastPoint = track.lastIndexOf(".");
             QString fileNameNoExt = track.left(lastPoint);
             new QListWidgetItem(fileNameNoExt, tracks_widget);

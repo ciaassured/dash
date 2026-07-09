@@ -9,8 +9,10 @@
 #include <QRegularExpression>
 #include <QSize>
 #include <QSlider>
+#include <QStringList>
 #include <QTextStream>
 
+#include "DashLog.hpp"
 #include "app/arbiter.hpp"
 #include "app/pages/camera.hpp"
 #include "app/pages/vehicle.hpp"
@@ -23,6 +25,18 @@
 #include "aasdk_proto/ButtonCodeEnum.pb.h"
 
 #include "app/session.hpp"
+
+namespace {
+void execute_shutdown_command(const QString &action, const QStringList &shutdown_arguments)
+{
+    QStringList arguments({"shutdown"});
+    arguments.append(shutdown_arguments);
+
+    const int exit_code = QProcess::execute("sudo", arguments);
+    if (exit_code != 0)
+        DASH_LOG(error) << "[System] Failed to " << action.toStdString() << ", exit code " << exit_code;
+}
+}
 
 QDir Session::plugin_dir(QString plugin)
 {
@@ -112,10 +126,10 @@ Session::Layout::Fullscreen::Fullscreen(QSettings &settings, Arbiter &arbiter)
 Session::Layout::Layout(QSettings &settings, Arbiter &arbiter)
     : scale(settings.value("Layout/scale", 1.0).toDouble())
     , status_bar(settings.value("Layout/status_bar", false).toBool())
+    , fullscreen(settings, arbiter)
     , control_bar(settings, arbiter)
     , openauto_page(new OpenAutoPage(arbiter))
     , curr_page(nullptr)
-    , fullscreen(settings, arbiter)
 {
     this->pages_ = {
         this->openauto_page,
@@ -157,8 +171,16 @@ Page *Session::Layout::next_enabled_page(Page *page) const
 }
 
 const char *Session::System::VOLUME_CMD = "amixer set Master %1% --quiet";
-const char *Session::System::SHUTDOWN_CMD = "sudo shutdown -h now";
-const char *Session::System::REBOOT_CMD = "sudo shutdown -r now";
+
+void Session::System::shutdown()
+{
+    execute_shutdown_command("shut down", {"-h", "now"});
+}
+
+void Session::System::reboot()
+{
+    execute_shutdown_command("reboot", {"-r", "now"});
+}
 
 const char *Session::System::Brightness::AUTO_PLUGIN = "auto";
 
@@ -167,7 +189,7 @@ Session::System::Brightness::Brightness(QSettings &settings)
     , value(settings.value("System/Brightness/value", 255).toUInt())
     , loader_()
 {
-    for (const auto file : Session::plugin_dir("brightness").entryInfoList(QDir::Files)) {
+    for (const auto &file : Session::plugin_dir("brightness").entryInfoList(QDir::Files)) {
         auto path = file.absoluteFilePath();
         if (QLibrary::isLibrary(path)) {
             auto name = Session::fmt_plugin(file.baseName());
@@ -214,7 +236,7 @@ const QList<QString> &Session::System::Brightness::plugins() const
     // generates only once
     static const QList<QString> plugins = [this]{
         QList<QString> names;
-        for (const auto info : this->plugin_infos_) {
+        for (const auto &info : this->plugin_infos_) {
             if (info.supported)
                 names.append(info.name);
         }
@@ -235,9 +257,12 @@ Session::System::System(QSettings &settings, Arbiter &arbiter)
 
 void Session::System::set_volume() const
 {
-    auto process = new QProcess();
-    process->start(QString(VOLUME_CMD).arg(this->volume));
-    process->waitForFinished();
+    const QStringList command = QProcess::splitCommand(QString(VOLUME_CMD).arg(this->volume));
+    if (command.isEmpty())
+        return;
+    QProcess process;
+    process.start(command.first(), command.mid(1));
+    process.waitForFinished();
 }
 
 QFrame *Session::Forge::br(bool vertical)
@@ -374,7 +399,7 @@ QWidget *Session::Forge::volume_slider(bool buttons) const
     return widget;
 }
 
-Session::AndroidAuto::AndroidAuto(Arbiter &arbiter)
+Session::AndroidAuto::AndroidAuto(Arbiter &)
     : handler(new AAHandler())
 {
 
@@ -494,8 +519,8 @@ Session::Session(Arbiter &arbiter)
     , layout_(settings_, arbiter)
     , system_(settings_, arbiter)
     , forge_(arbiter)
-    , core_(settings_, arbiter)
     , android_auto_(arbiter)
+    , core_(settings_, arbiter)
 {
 }
 

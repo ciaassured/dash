@@ -84,9 +84,19 @@
         }
       );
 
-      checks = forAllPackageSystems (system: {
-        dash = self.packages.${system}.dash;
-      });
+      checks = forAllPackageSystems (
+        system:
+        let
+          pkgs = pkgsFor system;
+        in
+        {
+          dash = pkgs.dashPackages.dash.overrideAttrs (old: {
+            cmakeFlags = (old.cmakeFlags or [ ]) ++ [
+              "-DDASH_WARNINGS_AS_ERRORS=ON"
+            ];
+          });
+        }
+      );
 
       devShells = forAllPackageSystems (
         system:
