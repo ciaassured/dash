@@ -186,7 +186,7 @@ QWidget *Dash::power_control() const
     connect(restart, &QPushButton::clicked, [this]{
         this->arbiter.settings().sync();
         sync();
-        system(Session::System::REBOOT_CMD);
+        Session::System::reboot();
     });
     layout->addWidget(restart);
 
@@ -196,7 +196,7 @@ QWidget *Dash::power_control() const
     connect(power_off, &QPushButton::clicked, [this]{
         this->arbiter.settings().sync();
         sync();
-        system(Session::System::SHUTDOWN_CMD);
+        Session::System::shutdown();
     });
     layout->addWidget(power_off);
 

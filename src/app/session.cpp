@@ -9,8 +9,10 @@
 #include <QRegularExpression>
 #include <QSize>
 #include <QSlider>
+#include <QStringList>
 #include <QTextStream>
 
+#include "DashLog.hpp"
 #include "app/arbiter.hpp"
 #include "app/pages/camera.hpp"
 #include "app/pages/vehicle.hpp"
@@ -23,6 +25,18 @@
 #include "aasdk_proto/ButtonCodeEnum.pb.h"
 
 #include "app/session.hpp"
+
+namespace {
+void execute_shutdown_command(const QString &action, const QStringList &shutdown_arguments)
+{
+    QStringList arguments({"shutdown"});
+    arguments.append(shutdown_arguments);
+
+    const int exit_code = QProcess::execute("sudo", arguments);
+    if (exit_code != 0)
+        DASH_LOG(error) << "[System] Failed to " << action.toStdString() << ", exit code " << exit_code;
+}
+}
 
 QDir Session::plugin_dir(QString plugin)
 {
@@ -157,8 +171,16 @@ Page *Session::Layout::next_enabled_page(Page *page) const
 }
 
 const char *Session::System::VOLUME_CMD = "amixer set Master %1% --quiet";
-const char *Session::System::SHUTDOWN_CMD = "sudo shutdown -h now";
-const char *Session::System::REBOOT_CMD = "sudo shutdown -r now";
+
+void Session::System::shutdown()
+{
+    execute_shutdown_command("shut down", {"-h", "now"});
+}
+
+void Session::System::reboot()
+{
+    execute_shutdown_command("reboot", {"-r", "now"});
+}
 
 const char *Session::System::Brightness::AUTO_PLUGIN = "auto";
 
