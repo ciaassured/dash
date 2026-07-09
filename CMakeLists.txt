@@ -1,5 +1,5 @@
-cmake_minimum_required(VERSION 3.7.0)
-project(dash CXX)
+cmake_minimum_required(VERSION 3.16...4.1)
+project(dash LANGUAGES CXX)
 
 include(GNUInstallDirs)
 
@@ -15,6 +15,7 @@ include(${base_directory}/cmake_modules/functions.cmake)
 
 option(GST_BUILD "Build with GStreamer support" ON)
 option(RPI_BUILD "Build Raspberry Pi-specific code paths" OFF)
+option(DASH_WARNINGS_AS_ERRORS "Treat Dash compiler warnings as errors" OFF)
 set(RPI_MODEL "" CACHE STRING "Raspberry Pi model hint, for example pi4")
 
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
@@ -26,15 +27,24 @@ set(Boost_USE_MULTITHREADED ON)
 set(Boost_USE_STATIC_RUNTIME OFF)
 
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_SOURCE_DIR}/cmake_modules/")
-SET(CMAKE_CXX_STANDARD 14)
 set(CMAKE_EXE_LINKER_FLAGS ${CMAKE_EXE_LINKER_FLAGS} -rdynamic)
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS_INIT} -Wall -pedantic -fPIC")
 set(CMAKE_CXX_FLAGS_DEBUG "-g -O0")
 set(CMAKE_CXX_FLAGS_RELEASE "-g -O3")
 
-if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
-        set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wno-psabi")
-endif()
+function(dash_configure_target target)
+    target_compile_features(${target} PRIVATE cxx_std_17)
+    set_target_properties(${target} PROPERTIES
+        CXX_STANDARD 17
+        CXX_STANDARD_REQUIRED ON
+        CXX_EXTENSIONS OFF
+        POSITION_INDEPENDENT_CODE ON
+    )
+    target_compile_options(${target} PRIVATE
+        $<$<COMPILE_LANGUAGE:CXX>:-Wall -Wextra -Wpedantic>
+        $<$<AND:$<COMPILE_LANGUAGE:CXX>,$<CXX_COMPILER_ID:GNU>>:-Wno-psabi>
+        $<$<AND:$<COMPILE_LANGUAGE:CXX>,$<BOOL:${DASH_WARNINGS_AS_ERRORS}>>:-Werror>
+    )
+endfunction()
 
 add_definitions(-DBOOST_ALL_DYN_LINK)
 
@@ -77,11 +87,13 @@ file(GLOB_RECURSE source_files ${sources_directory}/*.cpp ${include_directory}/*
 add_subdirectory(plugins)
 
 add_executable(dash ${source_files})
+dash_configure_target(dash)
 
 include(${base_directory}/cmake_modules/gitversion.cmake)
 
 target_include_directories(dash PRIVATE
     ${CMAKE_CURRENT_BINARY_DIR}
+    ${include_directory}
     )
 
 target_include_directories(dash SYSTEM PRIVATE
@@ -108,7 +120,6 @@ target_include_directories(dash SYSTEM PRIVATE
     ${GST_INCLUDE_DIRS}
     ${QTGSTREAMER_INCLUDE_DIR}
     ${TAGLIB_INCLUDE_DIRS}
-    ${include_directory}
     )
 
 target_link_libraries(dash

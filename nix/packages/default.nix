@@ -282,7 +282,6 @@ let
     ++ gstPlugins;
 
     cmakeFlags = boostCmakeFlags ++ [
-      "-DCMAKE_POLICY_VERSION_MINIMUM=3.5"
       "-DGST_BUILD=ON"
       "-DRPI_BUILD=OFF"
     ];
