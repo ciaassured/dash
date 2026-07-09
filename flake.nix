@@ -42,7 +42,11 @@
     }:
     let
       lib = nixpkgs.lib;
-      systems = [ "x86_64-linux" ];
+      packageSystems = [ "x86_64-linux" ];
+      imageAppSystems = [
+        "x86_64-linux"
+        "aarch64-linux"
+      ];
       sources = {
         inherit
           aasdk
@@ -64,12 +68,13 @@
           inherit system;
           overlays = [ overlays.default ];
         };
-      forAllSystems = lib.genAttrs systems;
+      forAllPackageSystems = lib.genAttrs packageSystems;
+      forAllImageAppSystems = lib.genAttrs imageAppSystems;
     in
     {
       inherit overlays;
 
-      packages = forAllSystems (
+      packages = forAllPackageSystems (
         system:
         let
           pkgs = pkgsFor system;
@@ -79,11 +84,11 @@
         }
       );
 
-      checks = forAllSystems (system: {
+      checks = forAllPackageSystems (system: {
         dash = self.packages.${system}.dash;
       });
 
-      devShells = forAllSystems (
+      devShells = forAllPackageSystems (
         system:
         let
           pkgs = pkgsFor system;
@@ -99,7 +104,7 @@
         }
       );
 
-      apps = forAllSystems (
+      apps = forAllImageAppSystems (
         system:
         let
           pkgs = pkgsFor system;
