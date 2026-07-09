@@ -42,7 +42,6 @@ FOREACH(plugin_type ${plugin_types})
             ${ILCLIENT_INCLUDE_DIRS}
             ${GST_INCLUDE_DIRS}
             ${QTGSTREAMER_INCLUDE_DIR}
-            ${TAGLIB_INCLUDE_DIRS}
             ${X11_INCLUDE_DIR}
         )
         target_link_libraries(${plugin}
@@ -74,7 +73,6 @@ FOREACH(plugin_type ${plugin_types})
             ${Qt5QuickWidgets_LIBRARIES}
             ${QTGSTREAMER_QUICK_LIBRARIES}
             ${QTGSTREAMER_QUICK_LIBRARY}
-            ${TAGLIB_LIBRARIES}
             ${X11_LIBRARIES}
         )
         install(TARGETS ${plugin} LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}/plugins/${plugin_type})

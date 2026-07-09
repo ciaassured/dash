@@ -10,7 +10,6 @@
   protobuf_21,
   openssl,
   rtaudio,
-  taglib,
   qt5,
   gst_all_1,
   glib,
@@ -274,7 +273,6 @@ let
       protobufCompat
       qt-gstreamer
       rtaudio
-      taglib
       libx11
       xrandr
     ]
