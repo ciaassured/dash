@@ -84,6 +84,16 @@
         }
       );
 
+      legacyPackages = forAllPackageSystems (
+        system:
+        let
+          pkgs = pkgsFor system;
+        in
+        {
+          dashPackages = pkgs.dashPackages;
+        }
+      );
+
       checks = forAllPackageSystems (system: {
         dash = self.packages.${system}.dash;
       });
