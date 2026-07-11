@@ -19,10 +19,8 @@
   libsepol,
   libsysprof-capture,
   libunwind,
-  libx11,
   orc,
   util-linux,
-  xrandr,
   zstd,
   kdePackages,
   sources,
@@ -294,8 +292,6 @@ let
       protobufCompat
       qt-gstreamer
       rtaudio
-      libx11
-      xrandr
     ]
     ++ glibGstPkgConfigPrivateInputs
     ++ qtInputs

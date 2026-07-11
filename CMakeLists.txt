@@ -55,7 +55,6 @@ find_package(KF5BluezQt REQUIRED)
 find_package(Protobuf REQUIRED)
 find_package(OpenSSL REQUIRED)
 find_package(rtaudio REQUIRED)
-find_package(X11 REQUIRED)
 find_package(aasdk REQUIRED)
 find_package(openauto REQUIRED)
 
