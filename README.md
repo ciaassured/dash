@@ -19,24 +19,78 @@ Main features of Dash include:
 
 ![](docs/imgs/opendash-ui.gif)
 
-# Getting Started
+## Getting Started
 
-## Video walk through
-_steps may be slightly different such as ia (intelligent-auto) has been renamed to dash, the UI has changed, etc..._
+Dash is built with the repository flake. The supported entrypoints are:
 
-https://youtu.be/CIdEN2JNAzw
-
-## Install Script
-
-Dash can be built automatically utilizing an included script.
-
-The install script included in the dash repo will install all the required packages and compile all portions of the OpenDash project.
-
-### 1. Clone the repo, Run the install script
+```sh
+nix develop
+nix flake check --print-build-logs
+nix build .#dash --print-build-logs
 ```
-git clone https://github.com/openDsh/dash
 
-cd dash
+After a successful package build, the executable is available at:
 
-./install.sh
+```sh
+./result/bin/dash
 ```
+
+## Raspberry Pi Image
+
+The flake also defines a Raspberry Pi 4 NixOS image for a head-unit style deployment:
+
+```sh
+nix run .#make-images
+```
+
+Compressed image artifacts are copied to:
+
+```sh
+dist/images/*.img.zst
+```
+
+The image target is `aarch64-linux`. On an `x86_64-linux` host, local image
+builds need host-level emulation before Nix can start the build. QEMU may come
+from Nix or from the host distribution, but `binfmt_misc` registration and Nix's
+accepted build platforms are configured on the builder machine.
+
+For a NixOS builder, add this to the host configuration and rebuild the host:
+
+```nix
+{
+  boot.binfmt.emulatedSystems = [ "aarch64-linux" ];
+  nix.settings.extra-platforms = [ "aarch64-linux" ];
+}
+```
+
+For a non-NixOS Linux builder, register `qemu-aarch64` with `binfmt_misc` using
+the host's service manager or container tooling, then add this to `nix.conf` and
+restart the Nix daemon:
+
+```conf
+extra-platforms = aarch64-linux
+```
+
+The local preflight can be checked with:
+
+```sh
+nix config show | sed -n '/^extra-platforms =/p'
+test -r /proc/sys/fs/binfmt_misc/qemu-aarch64
+```
+
+Install QEMU ARM64 Handler (Fedora)
+
+```
+sudo dnf install -y qemu-user-static-aarch64
+sudo systemctl restart systemd-binfmt.service
+```
+
+## Flake Outputs
+
+The initial Nix surface is intentionally small:
+
+- `devShells.default`
+- `packages.dash`
+- `checks.dash`
+- `apps.make-images`
+- `nixosConfigurations.pi4-headunit`
